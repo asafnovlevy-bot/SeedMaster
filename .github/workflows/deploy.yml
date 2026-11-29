@@ -43,6 +43,9 @@ jobs:
           version: 6.0.9
           no-cache: true
 
+      - name: Enable up to 32 search workers
+        run: node scripts/enable-32-workers.mjs
+
       - name: Install dependencies
         working-directory: engine
         run: npm ci
