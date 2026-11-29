@@ -22,7 +22,7 @@ const replacements = [
 ];
 for (const [from, to] of replacements) html = html.replaceAll(from, to);
 
-const design = \`
+const design = `
 <style id="seedmaster-redesign">
   body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0}
   .topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(16px);background:color-mix(in srgb,var(--panel) 88%,transparent);border-bottom:1px solid var(--line);box-shadow:0 5px 24px rgba(0,0,0,.06)}
@@ -55,19 +55,19 @@ const design = \`
   html[data-language=zh]{font-family:"Noto Sans SC","Microsoft YaHei",sans-serif}
   @media(max-width:620px){.topbar{position:relative;padding:13px 15px}.topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.topbar-actions .ghost-link{margin-inline-start:auto}#seedmaster-notice{margin:10px 12px 0;padding:11px 13px;align-items:flex-start}.panel{border-radius:15px}.language-control{margin-inline-end:auto}}
   @media(prefers-reduced-motion:reduce){button{transition:none}button:hover:not(:disabled){transform:none}}
-</style>\`;
-if (!html.includes('id="seedmaster-redesign"')) html = html.replace('</head>', design + '\\n</head>');
+</style>`;
+if (!html.includes('id="seedmaster-redesign"')) html = html.replace('</head>', design + '\n</head>');
 
-const notice = \`
+const notice = `
 <div id="seedmaster-notice" role="note">
   <span class="notice-mark" aria-hidden="true">🧭</span>
   <div><strong>Welcome to SeedMaster</strong><br><span>Build Minecraft seed searches across structures and biomes. Choose your edition, version, distance rules and search target.</span></div>
-</div>\`;
+</div>`;
 if (!html.includes('id="seedmaster-notice"')) {
   if (!html.includes('<body>')) throw new Error('Expected body element was not found; refusing to brand an unknown page.');
   html = html.replace('<body>', '<body>' + notice);
 }
-if (!html.includes('scripts/i18n.js')) html = html.replace('</body>', '  <script src="./i18n.js"></script>\\n</body>');
+if (!html.includes('scripts/i18n.js')) html = html.replace('</body>', '  <script src="./i18n.js"></script>\n</body>');
 if (!html.includes('https://asafnovlevy-bot.github.io/SeedMaster/')) throw new Error('SeedMaster canonical URL replacement failed.');
 await writeFile(file, html);
 console.log('SeedMaster brand, responsive redesign, and language selector applied.');
