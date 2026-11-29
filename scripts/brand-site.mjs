@@ -21,13 +21,13 @@ const replacements = [
 for (const [from, to] of replacements) html = html.replaceAll(from, to);
 html = html.replace('<a class="ghost-link" href="https://github.com/fwsoapy/seedforge" target="_blank" rel="noreferrer noopener">GitHub</a>', '');
 html = html.replace('"codeRepository": "https://github.com/fwsoapy/seedforge",', '');
-html = html.replace('"url": "https://github.com/fwsoapy",', '');
+html = html.replace('"author": { "@type": "Person", "name": "fwsoapy", "url": "https://github.com/fwsoapy" },', '"author": { "@type": "Organization", "name": "SeedMaster" },');
 const disclaimerStart = html.indexOf('Unofficial fan tool.');
 if (disclaimerStart >= 0) {
   const paragraphStart = html.lastIndexOf('<p>', disclaimerStart);
   const paragraphEnd = html.indexOf('</p>', disclaimerStart);
   if (paragraphStart < 0 || paragraphEnd < 0) throw new Error('Could not safely locate the footer disclaimer.');
-  html = html.slice(0, paragraphStart) + '<p class="seedmaster-legal">© 2026 SeedMaster. All rights reserved for original design, branding and site content. Third-party components retain their own licenses. <a href="./SEEDFORGE_LICENSE.txt">Engine and third-party license notices</a>.</p>' + html.slice(paragraphEnd + 4);
+  html = html.slice(0, paragraphStart) + '<p class="seedmaster-legal">© 2026 SeedMaster. All rights reserved for original design, branding and site content. Third-party components retain their own licenses. <a href="./SEEDFORGE_LICENSE.txt">Engine license</a> · <a href="./THIRD_PARTY_LICENSES.md">Third-party license notices</a>.</p>' + html.slice(paragraphEnd + 4);
 }
 
 const design = `
