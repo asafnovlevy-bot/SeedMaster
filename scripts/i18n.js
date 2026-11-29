@@ -115,9 +115,13 @@
     try { const v = localStorage.getItem(langKey); if (v && LANGS[v]) lang = v; } catch {}
     return lang;
   };
+  const codes = ["he","en","ar","zh","es"];
+  const reverse = new Map();
+  for (const [en, row] of Object.entries(T)) row.forEach(value => reverse.set(value, en));
   const translate = (s, l = lang) => {
-    const row = T[s];
-    return row ? row[["he","en","ar","zh","es"].indexOf(l)] : s;
+    const english = T[s] ? s : (reverse.get(s) || s);
+    const row = T[english];
+    return row ? row[codes.indexOf(l)] : s;
   };
   const translateTree = (root) => {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -126,7 +130,7 @@
     for (const n of nodes) {
       const raw = n.nodeValue || "";
       const trimmed = raw.trim();
-      if (!trimmed || !T[trimmed]) continue;
+      if (!trimmed || (!T[trimmed] && !reverse.has(trimmed))) continue;
       const start = raw.indexOf(trimmed);
       n.nodeValue = raw.slice(0, start) + translate(trimmed) + raw.slice(start + trimmed.length);
     }
@@ -151,11 +155,11 @@
       for (const r of records) {
         if (r.type === "childList") r.addedNodes.forEach(n => {
           if (n.nodeType === Node.ELEMENT_NODE) translateTree(n);
-          else if (n.nodeType === Node.TEXT_NODE && T[(n.nodeValue || "").trim()]) n.nodeValue = translate((n.nodeValue || "").trim());
+          else if (n.nodeType === Node.TEXT_NODE && (T[(n.nodeValue || "").trim()] || reverse.has((n.nodeValue || "").trim()))) n.nodeValue = translate((n.nodeValue || "").trim());
         });
         else if (r.type === "characterData") {
           const s = (r.target.nodeValue || "").trim();
-          if (T[s]) r.target.nodeValue = translate(s);
+          if (T[s] || reverse.has(s)) { const next = translate(s); if (next !== r.target.nodeValue) r.target.nodeValue = next; }
         }
       }
     });
