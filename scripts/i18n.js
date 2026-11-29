@@ -167,7 +167,6 @@
     document.documentElement.lang = lang;
     document.documentElement.dir = LANGS[lang].dir;
     document.documentElement.dataset.language = lang;
-    document.querySelectorAll("[data-seedmaster-language]").forEach(n => n.remove());
     translateTree(document.body);
     if (window.__seedMasterLanguageObserver) window.__seedMasterLanguageObserver.disconnect();
     const observer = new MutationObserver(records => {
