@@ -68,6 +68,12 @@ jobs:
         env:
           BASE_PATH: /SeedMaster/
 
+      - name: Include required license notices
+        run: |
+          cp LICENSE engine/dist/SEEDMASTER_LICENSE.txt
+          cp engine/LICENSE engine/dist/SEEDFORGE_LICENSE.txt
+          cp engine/THIRD_PARTY_LICENSES.md engine/dist/THIRD_PARTY_LICENSES.md
+
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
