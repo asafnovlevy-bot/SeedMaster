@@ -144,7 +144,11 @@
     sources.set(key,row);
     for(const variant of row) if(variant && !sources.has(variant)) sources.set(variant,row);
   }
-  const escaped=[...sources.keys()].sort((a,b)=>b.length-a.length).map(s=>s.replace(/[|\\{}()[\]^$+*?.]/g,"\\$&"));
+  const escaped=[...sources.keys()].sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^$()|[\\]\\]/g,"\\\\  const escaped=[...sources.keys()].sort((a,b)=>b.length-a.length).map(s=>s.replace(/[|\\{}()[\]^$+*?.]/g,"\\$&"));
+  const matcher=escaped.length?new RegExp(escaped.join("|"),"g"):null;
+  const translate=value=>String(value??"").replace(matcher||/(?!)/g,match=>{
+    const row=sources.get(match); return row?.[codes.indexOf(lang)] ?? match;
+  });"));
   const matcher=escaped.length?new RegExp(escaped.join("|"),"g"):null;
   const translate=value=>String(value??"").replace(matcher||/(?!)/g,match=>{
     const row=sources.get(match); return row?.[codes.indexOf(lang)] ?? match;
