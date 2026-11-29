@@ -129,41 +129,82 @@
     "Hide map":["הסתר מפה","Hide map","إخفاء الخريطة","隐藏地图","Ocultar mapa"],
     "Language":["שפה","Language","اللغة","语言","Idioma"],
     "© 2026 SeedMaster. All rights reserved for original design, branding and site content. Third-party components retain their own licenses.":["© 2026 SeedMaster. כל הזכויות שמורות לעיצוב, למותג ולתוכן המקורי של האתר. רכיבי צד שלישי כפופים לרישיונות שלהם.","© 2026 SeedMaster. All rights reserved for original design, branding and site content. Third-party components retain their own licenses.","© 2026 SeedMaster. جميع الحقوق محفوظة للتصميم والعلامة التجارية ومحتوى الموقع الأصلي. تخضع مكونات الجهات الخارجية لتراخيصها الخاصة.","© 2026 SeedMaster。网站原创设计、品牌和内容保留所有权利。第三方组件仍受其各自许可证约束。","© 2026 SeedMaster. Todos los derechos reservados para el diseño, la marca y el contenido original del sitio. Los componentes de terceros conservan sus propias licencias."],
+    "About":["אודות","About","حول الموقع","关于我们","Acerca de"],
+    "Choose language":["בחרו שפה","Choose language","اختر اللغة","选择语言","Elegir idioma"],
+    "Hi, I’m Asaf. I’m 11 years old, and I created this website to find Minecraft seeds easily and efficiently. Thank you for everything! I hope you enjoy the website and find it useful.":["היי, אני אסף, אני ילד בן 11 ויצרתי את האתר הזה כדי למצוא סידים בקלות וביעילות. תודה על הכול, ואני מקווה שאתם נהנים מהאתר ומוצאים בו שימוש!","Hi, I’m Asaf. I’m 11 years old, and I created this website to find Minecraft seeds easily and efficiently. Thank you for everything! I hope you enjoy the website and find it useful.","مرحبًا، أنا آسف، عمري 11 عامًا، وأنشأت هذا الموقع للعثور على بذور Minecraft بسهولة وكفاءة. شكرًا لكم على كل شيء! أتمنى أن تستمتعوا بالموقع وأن تجدوه مفيدًا.","大家好，我叫 Asaf，今年 11 岁。我创建这个网站是为了让大家更轻松、高效地寻找 Minecraft 种子。感谢大家的支持！希望你们喜欢这个网站，并觉得它有用！","¡Hola! Soy Asaf, tengo 11 años y creé este sitio web para encontrar semillas de Minecraft de forma fácil y eficiente. ¡Gracias por todo! Espero que disfruten del sitio y les resulte útil."],
     "Engine and third-party license notices":["הודעות רישוי למנוע ולרכיבי צד שלישי","Engine and third-party license notices","إشعارات تراخيص المحرك ومكونات الجهات الخارجية","引擎和第三方许可证声明","Avisos de licencia del motor y de terceros"]
   };
   const langKey = "seedmaster:language";
   const codes=["he","en","ar","zh","es"];
   const labels={he:"עברית",en:"English",ar:"العربية",zh:"中文",es:"Español"};
   let lang="he";
-  const variants=[];
-  for(const [key,row] of Object.entries(T)){for(const value of row)if(value&&value!==key)variants.push({source:value,row});variants.push({source:key,row});}
-  variants.sort((a,b)=>b.source.length-a.source.length);
-  const translateText=(value,target=lang)=>{let out=String(value??"");const index=codes.indexOf(target);for(const item of variants){const replacement=item.row[index];if(item.source&&replacement&&item.source!==replacement&&out.includes(item.source))out=out.split(item.source).join(replacement);}return out;};
-  const getLang=()=>{try{const saved=localStorage.getItem(langKey);if(saved&&LANGS[saved])return saved;}catch{}return "he";};
-  const translateTree=root=>{
-    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-    for(const node of nodes){const before=node.nodeValue||"",after=translateText(before);if(after!==before)node.nodeValue=after;}
-    const elements=[];if(root.nodeType===Node.ELEMENT_NODE)elements.push(root);root.querySelectorAll?.("*").forEach(el=>elements.push(el));
-    for(const el of elements)for(const attr of ["placeholder","aria-label","title"]){const before=el.getAttribute(attr);if(!before)continue;const after=translateText(before);if(after!==before)el.setAttribute(attr,after);}
+  const textOriginal=new WeakMap(), textApplied=new WeakMap(), attrOriginal=new WeakMap(), attrApplied=new WeakMap();
+  const sources=new Map();
+  for(const [key,row] of Object.entries(T)){
+    sources.set(key,row);
+    for(const variant of row) if(variant && !sources.has(variant)) sources.set(variant,row);
+  }
+  const escaped=[...sources.keys()].sort((a,b)=>b.length-a.length).map(s=>s.replace(/[|\\{}()[\]^$+*?.]/g,"\\$&"));
+  const matcher=escaped.length?new RegExp(escaped.join("|"),"g"):null;
+  const translate=value=>String(value??"").replace(matcher||/(?!)/g,match=>{
+    const row=sources.get(match); return row?.[codes.indexOf(lang)] ?? match;
+  });
+  const translateNode=node=>{
+    const current=node.nodeValue||"";
+    if(!textOriginal.has(node)||textApplied.get(node)!==current)textOriginal.set(node,current);
+    const next=translate(textOriginal.get(node));
+    if(next!==current){textApplied.set(node,next);node.nodeValue=next;}else textApplied.set(node,current);
   };
-  const apply=next=>{if(!LANGS[next])return;lang=next;try{localStorage.setItem(langKey,lang);}catch{}document.documentElement.lang=lang;document.documentElement.dir=LANGS[lang].dir;document.documentElement.dataset.language=lang;translateTree(document.body);const select=document.getElementById("seedmaster-language");if(select&&select.value!==lang)select.value=lang;};
+  const translateAttribute=(el,attr)=>{
+    const current=el.getAttribute(attr);if(current===null)return;
+    let originals=attrOriginal.get(el),applied=attrApplied.get(el);
+    if(!originals){originals=new Map();attrOriginal.set(el,originals);}
+    if(!applied){applied=new Map();attrApplied.set(el,applied);}
+    if(!originals.has(attr)||applied.get(attr)!==current)originals.set(attr,current);
+    const next=translate(originals.get(attr));
+    if(next!==current){applied.set(attr,next);el.setAttribute(attr,next);}else applied.set(attr,current);
+  };
+  const translateTree=root=>{
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    while(walker.nextNode())translateNode(walker.currentNode);
+    const elements=[];if(root.nodeType===Node.ELEMENT_NODE)elements.push(root);
+    root.querySelectorAll?.("*").forEach(el=>elements.push(el));
+    for(const el of elements)for(const attr of ["placeholder","aria-label","title"])translateAttribute(el,attr);
+  };
+  const getLang=()=>{try{const saved=localStorage.getItem(langKey);if(saved&&LANGS[saved])return saved;}catch{}return "he";};
+  const apply=next=>{
+    if(!LANGS[next])return;lang=next;try{localStorage.setItem(langKey,lang);}catch{}
+    document.documentElement.lang=lang;document.documentElement.dir=LANGS[lang].dir;document.documentElement.dataset.language=lang;
+    translateTree(document.body);
+    const select=document.getElementById("seedmaster-language");if(select&&select.value!==lang)select.value=lang;
+  };
   const installObserver=()=>{
     if(window.__seedMasterLanguageObserver)window.__seedMasterLanguageObserver.disconnect();
-    const observer=new MutationObserver(records=>{for(const record of records){
-      if(record.type==="childList")record.addedNodes.forEach(node=>{if(node.nodeType===Node.ELEMENT_NODE)translateTree(node);else if(node.nodeType===Node.TEXT_NODE){const before=node.nodeValue||"",after=translateText(before);if(after!==before)node.nodeValue=after;}});
-      else if(record.type==="characterData"){const before=record.target.nodeValue||"",after=translateText(before);if(after!==before)record.target.nodeValue=after;}
-      else if(record.type==="attributes"){const before=record.target.getAttribute(record.attributeName)||"",after=translateText(before);if(after!==before)record.target.setAttribute(record.attributeName,after);}
-    }});
-    observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]});window.__seedMasterLanguageObserver=observer;
+    const observer=new MutationObserver(records=>{
+      for(const record of records){
+        if(record.type==="childList")record.addedNodes.forEach(node=>{
+          if(node.nodeType===Node.ELEMENT_NODE)translateTree(node);else if(node.nodeType===Node.TEXT_NODE)translateNode(node);
+        });
+        else if(record.type==="characterData")translateNode(record.target);
+        else if(record.type==="attributes")translateAttribute(record.target,record.attributeName);
+      }
+    });
+    observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]});
+    window.__seedMasterLanguageObserver=observer;
   };
   const boot=()=>{
     const topbar=document.querySelector(".topbar");if(!topbar)return;
     let actions=topbar.querySelector(".topbar-actions");if(!actions){actions=document.createElement("div");actions.className="topbar-actions";topbar.append(actions);}
     let wrap=document.querySelector("[data-seedmaster-language]");
-    if(!wrap){wrap=document.createElement("label");wrap.className="language-control";wrap.dataset.seedmasterLanguage="true";wrap.innerHTML='<span class="language-globe" aria-hidden="true">◎</span><span class="language-label">Language</span><select id="seedmaster-language" aria-label="Language"></select>';
-      const select=wrap.querySelector("select");for(const [code,name] of Object.entries(labels)){const option=document.createElement("option");option.value=code;option.textContent=name;select.append(option);}select.addEventListener("change",()=>apply(select.value));actions.prepend(wrap);
+    if(!wrap){
+      wrap=document.createElement("label");wrap.className="language-control";wrap.dataset.seedmasterLanguage="true";
+      wrap.innerHTML='<span class="language-globe" aria-hidden="true">◎</span><span class="language-label">Choose language</span><select id="seedmaster-language" aria-label="Choose language"></select>';
+      const select=wrap.querySelector("select");
+      for(const [code,name] of Object.entries(labels)){const option=document.createElement("option");option.value=code;option.textContent=name;select.append(option);}
+      select.addEventListener("change",()=>apply(select.value));actions.prepend(wrap);
     }
-    const select=wrap.querySelector("select");if(select)select.value=getLang();apply(getLang());installObserver();
+    const select=wrap.querySelector("select");if(select)select.value=getLang();
+    apply(getLang());installObserver();
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 })();
