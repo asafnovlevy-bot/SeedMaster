@@ -70,5 +70,5 @@ if (!html.includes('id="seedmaster-notice"')) {
 if (!html.includes('scripts/i18n.js')) html = html.replace('</body>', '  <script src="./i18n.js"></script>\n</body>');
 if (!html.includes('https://asafnovlevy-bot.github.io/SeedMaster/')) throw new Error('SeedMaster canonical URL replacement failed.');
 await writeFile(file, html);
-await copyFile(new URL('./i18n.js', import.meta.url), file.replace(/index\\.html$/, 'i18n.js'));
+await copyFile(new URL('./i18n.js', import.meta.url), file.replace(/index\.html$/, 'i18n.js'));
 console.log('SeedMaster brand, responsive redesign, and language selector applied.');
