@@ -144,15 +144,29 @@
     sources.set(key,row);
     for(const variant of row) if(variant && !sources.has(variant)) sources.set(variant,row);
   }
-  const escaped=[...sources.keys()].sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^$()|[\\]\\]/g,"\\\\  const escaped=[...sources.keys()].sort((a,b)=>b.length-a.length).map(s=>s.replace(/[|\\{}()[\]^$+*?.]/g,"\\$&"));
-  const matcher=escaped.length?new RegExp(escaped.join("|"),"g"):null;
-  const translate=value=>String(value??"").replace(matcher||/(?!)/g,match=>{
-    const row=sources.get(match); return row?.[codes.indexOf(lang)] ?? match;
-  });"));
-  const matcher=escaped.length?new RegExp(escaped.join("|"),"g"):null;
-  const translate=value=>String(value??"").replace(matcher||/(?!)/g,match=>{
-    const row=sources.get(match); return row?.[codes.indexOf(lang)] ?? match;
-  });
+  const orderedSources=[...sources.keys()].sort((a,b)=>b.length-a.length);
+  const byFirst=new Map();
+  for(const source of orderedSources){
+    const first=source[0];
+    if(!byFirst.has(first))byFirst.set(first,[]);
+    byFirst.get(first).push(source);
+  }
+  const translate=value=>{
+    const input=String(value??"");
+    const index=codes.indexOf(lang);
+    let output="",position=0;
+    while(position<input.length){
+      const candidates=byFirst.get(input[position])||[];
+      let matched=null;
+      for(const source of candidates){if(input.startsWith(source,position)){matched=source;break;}}
+      if(matched){
+        const row=sources.get(matched);
+        output+=row?.[index]??matched;
+        position+=matched.length;
+      }else{output+=input[position];position++;}
+    }
+    return output;
+  };
   const translateNode=node=>{
     const current=node.nodeValue||"";
     if(!textOriginal.has(node)||textApplied.get(node)!==current)textOriginal.set(node,current);
