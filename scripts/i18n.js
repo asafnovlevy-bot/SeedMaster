@@ -126,84 +126,44 @@
     "Close":["סגור","Close","إغلاق","关闭","Cerrar"],
     "Copy seed":["העתק סיד","Copy seed","نسخ البذرة","复制种子","Copiar semilla"],
     "Show map":["הצג מפה","Show map","عرض الخريطة","显示地图","Mostrar mapa"],
-    "Hide map":["הסתר מפה","Hide map","إخفاء الخريطة","隐藏地图","Ocultar mapa"]
+    "Hide map":["הסתר מפה","Hide map","إخفاء الخريطة","隐藏地图","Ocultar mapa"],
+    "Language":["שפה","Language","اللغة","语言","Idioma"],
+    "© 2026 SeedMaster. All rights reserved for original design, branding and site content. Third-party components retain their own licenses.":["© 2026 SeedMaster. כל הזכויות שמורות לעיצוב, למותג ולתוכן המקורי של האתר. רכיבי צד שלישי כפופים לרישיונות שלהם.","© 2026 SeedMaster. All rights reserved for original design, branding and site content. Third-party components retain their own licenses.","© 2026 SeedMaster. جميع الحقوق محفوظة للتصميم والعلامة التجارية ومحتوى الموقع الأصلي. تخضع مكونات الجهات الخارجية لتراخيصها الخاصة.","© 2026 SeedMaster。网站原创设计、品牌和内容保留所有权利。第三方组件仍受其各自许可证约束。","© 2026 SeedMaster. Todos los derechos reservados para el diseño, la marca y el contenido original del sitio. Los componentes de terceros conservan sus propias licencias."],
+    "Engine and third-party license notices":["הודעות רישוי למנוע ולרכיבי צד שלישי","Engine and third-party license notices","إشعارات تراخيص المحرك ومكونات الجهات الخارجية","引擎和第三方许可证声明","Avisos de licencia del motor y de terceros"]
   };
   const langKey = "seedmaster:language";
-  let lang = "he";
-  const getLang = () => {
-    try { const v = localStorage.getItem(langKey); if (v && LANGS[v]) lang = v; } catch {}
-    return lang;
+  const codes=["he","en","ar","zh","es"];
+  const labels={he:"עברית",en:"English",ar:"العربية",zh:"中文",es:"Español"};
+  let lang="he";
+  const variants=[];
+  for(const [key,row] of Object.entries(T)){for(const value of row)if(value&&value!==key)variants.push({source:value,row});variants.push({source:key,row});}
+  variants.sort((a,b)=>b.source.length-a.source.length);
+  const translateText=(value,target=lang)=>{let out=String(value??"");const index=codes.indexOf(target);for(const item of variants){const replacement=item.row[index];if(item.source&&replacement&&item.source!==replacement&&out.includes(item.source))out=out.split(item.source).join(replacement);}return out;};
+  const getLang=()=>{try{const saved=localStorage.getItem(langKey);if(saved&&LANGS[saved])return saved;}catch{}return "he";};
+  const translateTree=root=>{
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+    for(const node of nodes){const before=node.nodeValue||"",after=translateText(before);if(after!==before)node.nodeValue=after;}
+    const elements=[];if(root.nodeType===Node.ELEMENT_NODE)elements.push(root);root.querySelectorAll?.("*").forEach(el=>elements.push(el));
+    for(const el of elements)for(const attr of ["placeholder","aria-label","title"]){const before=el.getAttribute(attr);if(!before)continue;const after=translateText(before);if(after!==before)el.setAttribute(attr,after);}
   };
-  const codes = ["he","en","ar","zh","es"];
-  const reverse = new Map();
-  for (const [en, row] of Object.entries(T)) row.forEach(value => reverse.set(value, en));
-  const translate = (s, l = lang) => {
-    const english = T[s] ? s : (reverse.get(s) || s);
-    const row = T[english];
-    return row ? row[codes.indexOf(l)] : s;
+  const apply=next=>{if(!LANGS[next])return;lang=next;try{localStorage.setItem(langKey,lang);}catch{}document.documentElement.lang=lang;document.documentElement.dir=LANGS[lang].dir;document.documentElement.dataset.language=lang;translateTree(document.body);const select=document.getElementById("seedmaster-language");if(select&&select.value!==lang)select.value=lang;};
+  const installObserver=()=>{
+    if(window.__seedMasterLanguageObserver)window.__seedMasterLanguageObserver.disconnect();
+    const observer=new MutationObserver(records=>{for(const record of records){
+      if(record.type==="childList")record.addedNodes.forEach(node=>{if(node.nodeType===Node.ELEMENT_NODE)translateTree(node);else if(node.nodeType===Node.TEXT_NODE){const before=node.nodeValue||"",after=translateText(before);if(after!==before)node.nodeValue=after;}});
+      else if(record.type==="characterData"){const before=record.target.nodeValue||"",after=translateText(before);if(after!==before)record.target.nodeValue=after;}
+      else if(record.type==="attributes"){const before=record.target.getAttribute(record.attributeName)||"",after=translateText(before);if(after!==before)record.target.setAttribute(record.attributeName,after);}
+    }});
+    observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]});window.__seedMasterLanguageObserver=observer;
   };
-  const translateTree = (root) => {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
-    for (const n of nodes) {
-      const raw = n.nodeValue || "";
-      const trimmed = raw.trim();
-      if (!trimmed || (!T[trimmed] && !reverse.has(trimmed))) continue;
-      const start = raw.indexOf(trimmed);
-      n.nodeValue = raw.slice(0, start) + translate(trimmed) + raw.slice(start + trimmed.length);
+  const boot=()=>{
+    const topbar=document.querySelector(".topbar");if(!topbar)return;
+    let actions=topbar.querySelector(".topbar-actions");if(!actions){actions=document.createElement("div");actions.className="topbar-actions";topbar.append(actions);}
+    let wrap=document.querySelector("[data-seedmaster-language]");
+    if(!wrap){wrap=document.createElement("label");wrap.className="language-control";wrap.dataset.seedmasterLanguage="true";wrap.innerHTML='<span class="language-globe" aria-hidden="true">◎</span><span class="language-label">Language</span><select id="seedmaster-language" aria-label="Language"></select>';
+      const select=wrap.querySelector("select");for(const [code,name] of Object.entries(labels)){const option=document.createElement("option");option.value=code;option.textContent=name;select.append(option);}select.addEventListener("change",()=>apply(select.value));actions.prepend(wrap);
     }
-    root.querySelectorAll?.("[placeholder],[aria-label],[title]").forEach(el => {
-      for (const attr of ["placeholder","aria-label","title"]) {
-        const v = el.getAttribute(attr);
-        if (v && T[v]) el.setAttribute(attr, translate(v));
-      }
-    });
+    const select=wrap.querySelector("select");if(select)select.value=getLang();apply(getLang());installObserver();
   };
-  const apply = (next) => {
-    if (!LANGS[next]) return;
-    lang = next;
-    try { localStorage.setItem(langKey, lang); } catch {}
-    document.documentElement.lang = lang;
-    document.documentElement.dir = LANGS[lang].dir;
-    document.documentElement.dataset.language = lang;
-    translateTree(document.body);
-    if (window.__seedMasterLanguageObserver) window.__seedMasterLanguageObserver.disconnect();
-    const observer = new MutationObserver(records => {
-      for (const r of records) {
-        if (r.type === "childList") r.addedNodes.forEach(n => {
-          if (n.nodeType === Node.ELEMENT_NODE) translateTree(n);
-          else if (n.nodeType === Node.TEXT_NODE && (T[(n.nodeValue || "").trim()] || reverse.has((n.nodeValue || "").trim()))) n.nodeValue = translate((n.nodeValue || "").trim());
-        });
-        else if (r.type === "characterData") {
-          const s = (r.target.nodeValue || "").trim();
-          if (T[s] || reverse.has(s)) { const next = translate(s); if (next !== r.target.nodeValue) r.target.nodeValue = next; }
-        }
-      }
-    });
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-    window.__seedMasterLanguageObserver = observer;
-    const selector = document.getElementById("seedmaster-language");
-    if (selector && selector.value !== lang) selector.value = lang;
-  };
-  const boot = () => {
-    const actions = document.querySelector(".topbar-actions");
-    if (!actions) return;
-    if (!document.getElementById("seedmaster-language")) {
-      const wrap = document.createElement("label");
-      wrap.className = "language-control";
-      wrap.setAttribute("data-seedmaster-language", "true");
-      wrap.innerHTML = '<span class="language-globe" aria-hidden="true">◎</span><select id="seedmaster-language" aria-label="Language"></select>';
-      const select = wrap.querySelector("select");
-      for (const [code, meta] of Object.entries(LANGS)) {
-        const opt = document.createElement("option");
-        opt.value = code; opt.textContent = meta.name; select.append(opt);
-      }
-      select.addEventListener("change", () => apply(select.value));
-      actions.prepend(wrap);
-    }
-    apply(getLang());
-  };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
-  else boot();
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 })();
