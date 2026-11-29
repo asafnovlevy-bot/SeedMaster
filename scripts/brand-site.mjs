@@ -20,6 +20,7 @@ const replacements = [
 ];
 for (const [from, to] of replacements) html = html.replaceAll(from, to);
 html = html.replace('<a class="ghost-link" href="https://github.com/fwsoapy/seedforge" target="_blank" rel="noreferrer noopener">GitHub</a>', '');
+html = html.replace('</button>\\n      </div>\\n    </header>', '</button>\\n        <a class="ghost-link" href="#about">About</a>\\n      </div>\\n    </header>');
 html = html.replace('"codeRepository": "https://github.com/fwsoapy/seedforge",', '');
 html = html.replace('"author": { "@type": "Person", "name": "fwsoapy", "url": "https://github.com/fwsoapy" },', '"author": { "@type": "Organization", "name": "SeedMaster" },');
 const disclaimerStart = html.indexOf('Unofficial fan tool.');
@@ -55,6 +56,10 @@ const design = `
   .language-globe{font-size:19px;opacity:.8}
   #seedmaster-notice{direction:inherit;box-sizing:border-box;max-width:1280px;margin:16px auto 0;padding:13px 17px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:15px;background:color-mix(in srgb,var(--accent) 7%,var(--panel));display:flex;align-items:center;gap:12px;color:var(--text);font:14px/1.55 system-ui,sans-serif}
   #seedmaster-notice .notice-mark{font-size:22px}#seedmaster-notice strong{font-size:15px}#seedmaster-notice span{opacity:.86}
+  .about-panel{display:flex;align-items:flex-start;gap:16px;margin:18px auto 0;max-width:1280px}
+  .about-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));font-size:25px}
+  .about-panel h2{margin:0 0 8px;font-size:19px}
+  .about-panel p{margin:0;max-width:72ch;line-height:1.8;color:var(--muted)}
   .site-footer{max-width:1280px;margin:0 auto;padding:24px 20px 34px;color:var(--muted);font-size:13px;line-height:1.7}
   .site-footer .seedmaster-legal{margin:16px 0 0;padding-top:15px;border-top:1px solid var(--line);text-align:center}
   .site-footer .seedmaster-legal a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
@@ -81,11 +86,22 @@ const design = `
 </style>`;
 if (!html.includes('id="seedmaster-redesign"')) html = html.replace('</head>', design + '\n</head>');
 
+const aboutSection = `
+    <section class="panel about-panel" id="about" aria-labelledby="about-title">
+      <div class="about-mark" aria-hidden="true">👋</div>
+      <div>
+        <h2 id="about-title">About</h2>
+        <p>Hi, I’m Asaf. I’m 11 years old, and I created this website to find Minecraft seeds easily and efficiently. Thank you for everything! I hope you enjoy the website and find it useful.</p>
+      </div>
+    </section>
+`;
+
 const notice = `
 <div id="seedmaster-notice" role="note">
   <span class="notice-mark" aria-hidden="true">🧭</span>
   <div><strong>Welcome to SeedMaster</strong><br><span>Build Minecraft seed searches across structures and biomes. Choose your edition, version, distance rules and search target.</span></div>
 </div>`;
+if (!html.includes('id="about"')) html = html.replace('<footer class="site-footer">', aboutSection + '<footer class="site-footer">');
 if (!html.includes('id="seedmaster-notice"')) {
   if (!html.includes('<body>')) throw new Error('Expected body element was not found; refusing to brand an unknown page.');
   html = html.replace('<body>', '<body>' + notice);
@@ -94,4 +110,4 @@ if (!html.includes('scripts/i18n.js')) html = html.replace('</body>', '  <script
 if (!html.includes('https://asafnovlevy-bot.github.io/SeedMaster/')) throw new Error('SeedMaster canonical URL replacement failed.');
 await writeFile(file, html);
 await copyFile(new URL('./i18n.js', import.meta.url), file.replace(/index\.html$/, 'i18n.js'));
-console.log('SeedMaster branding, legal footer, responsive redesign, and multilingual selector applied.');
+console.log('SeedMaster branding, about section, legal footer, responsive redesign, and stable five-language switching applied.');
