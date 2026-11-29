@@ -20,7 +20,7 @@ const replacements = [
 ];
 for (const [from, to] of replacements) html = html.replaceAll(from, to);
 html = html.replace('<a class="ghost-link" href="https://github.com/fwsoapy/seedforge" target="_blank" rel="noreferrer noopener">GitHub</a>', '');
-html = html.replace('</button>\\n      </div>\\n    </header>', '</button>\\n        <a class="ghost-link" href="#about">About</a>\\n      </div>\\n    </header>');
+html = html.replace(/(<button id="theme"[\\s\\S]*?<\\/button>)(\\s*<\\/div>\\s*<\\/header>)/, '$1\\n        <a class="ghost-link" href="#about">About</a>$2');
 html = html.replace('"codeRepository": "https://github.com/fwsoapy/seedforge",', '');
 html = html.replace('"author": { "@type": "Person", "name": "fwsoapy", "url": "https://github.com/fwsoapy" },', '"author": { "@type": "Organization", "name": "SeedMaster" },');
 const disclaimerStart = html.indexOf('Unofficial fan tool.');
