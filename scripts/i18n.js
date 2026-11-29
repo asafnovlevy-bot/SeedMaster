@@ -107,7 +107,26 @@
     "Deep dark":["מעמקים אפלים","Deep dark","الظلام العميق","深暗之域","Oscuridad profunda"],
     "Sulfur caves":["מערות גופרית","Sulfur caves","كهوف الكبريت","硫磺洞穴","Cuevas de azufre"],
     "Lush caves":["מערות שופעות","Lush caves","كهوف وارفة","繁茂洞穴","Cuevas frondosas"],
-    "Dripstone caves":["מערות נטיפים","Dripstone caves","كهوف الهوابط","溶洞","Cuevas de estalactitas"]
+    "Dripstone caves":["מערות נטיפים","Dripstone caves","كهوف الهوابط","溶洞","Cuevas de estalactitas"],
+    "Find Minecraft seeds with the structures and biomes you want.":["מצאו סידים של Minecraft עם המבנים והביומות שאתם רוצים.","Find Minecraft seeds with the structures and biomes you want.","اعثر على بذور Minecraft التي تحتوي على الهياكل والمناطق الحيوية التي تريدها.","寻找包含所需建筑和生物群系的 Minecraft 种子。","Encuentra semillas de Minecraft con las estructuras y biomas que quieras."],
+    "Welcome to SeedMaster":["ברוכים הבאים ל־SeedMaster","Welcome to SeedMaster","مرحبًا بك في SeedMaster","欢迎使用 SeedMaster","Te damos la bienvenida a SeedMaster"],
+    "Build Minecraft seed searches across structures and biomes. Choose your edition, version, distance rules and search target.":["בנו חיפושי סידים לפי מבנים וביומות. בחרו מהדורה, גרסה, מרחקים ונקודת חיפוש.","Build Minecraft seed searches across structures and biomes. Choose your edition, version, distance rules and search target.","أنشئ عمليات بحث عن بذور Minecraft حسب الهياكل والمناطق الحيوية. اختر الإصدار وقواعد المسافة وهدف البحث.","按建筑和生物群系创建 Minecraft 种子搜索。选择版本、距离规则和搜索目标。","Crea búsquedas de semillas según estructuras y biomas. Elige edición, versión, distancias y objetivo."],
+    "Found":["נמצאו","Found","تم العثور على","找到","Encontradas"],
+    "Stopped after":["החיפוש נעצר לאחר","Stopped after","توقف البحث بعد","已停止，扫描了","Búsqueda detenida tras"],
+    "No matches yet":["עדיין אין התאמות","No matches yet","لا توجد نتائج بعد","暂未找到匹配项","Aún no hay coincidencias"],
+    "No matches in":["לא נמצאו התאמות בתוך","No matches in","لا توجد نتائج ضمن","未找到匹配项，扫描范围","No hay coincidencias en"],
+    "Search complete":["החיפוש הסתיים","Search complete","اكتمل البحث","搜索完成","Búsqueda completada"],
+    "Delete preset":["מחק חיפוש שמור","Delete preset","حذف الإعداد","删除预设","Eliminar búsqueda"],
+    "Delete":["מחק","Delete","حذف","删除","Eliminar"],
+    "Save current":["שמור נוכחי","Save current","حفظ الحالي","保存当前设置","Guardar actual"],
+    "Name for a saved preset":["שם לחיפוש שמור","Name for a saved preset","اسم إعداد محفوظ","已保存预设的名称","Nombre de búsqueda guardada"],
+    "Share":["שתף","Share","مشاركة","分享","Compartir"],
+    "Copy":["העתק","Copy","نسخ","复制","Copiar"],
+    "Map":["מפה","Map","خريطة","地图","Mapa"],
+    "Close":["סגור","Close","إغلاق","关闭","Cerrar"],
+    "Copy seed":["העתק סיד","Copy seed","نسخ البذرة","复制种子","Copiar semilla"],
+    "Show map":["הצג מפה","Show map","عرض الخريطة","显示地图","Mostrar mapa"],
+    "Hide map":["הסתר מפה","Hide map","إخفاء الخريطة","隐藏地图","Ocultar mapa"]
   };
   const langKey = "seedmaster:language";
   let lang = "he";
