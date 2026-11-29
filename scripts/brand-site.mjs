@@ -1,15 +1,14 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, copyFile } from 'node:fs/promises';
 
 const file = process.argv[2];
 if (!file) throw new Error('Usage: node scripts/brand-site.mjs <path-to-index.html>');
-
 let html = await readFile(file, 'utf8');
 
 const replacements = [
   ['<html lang="en">', '<html lang="he" dir="rtl">'],
-  ['<title>SeedForge - by fwsoapy</title>', '<title>SeedMaster | מחפש סידים ל-Minecraft</title>'],
+  ['<title>SeedForge - by fwsoapy</title>', '<title>SeedMaster | Minecraft Seed Finder</title>'],
   ['<h1>SeedForge</h1>', '<h1>SeedMaster</h1>'],
-  ['Minecraft seeds with the structures and biomes you want, near spawn.', 'חיפוש סידים של Minecraft לפי מבנים וביומות ליד נקודת ההתחלה.'],
+  ['Minecraft seeds with the structures and biomes you want, near spawn.', 'Find Minecraft seeds with the structures and biomes you want.'],
   ['https://github.com/fwsoapy/seedforge', 'https://github.com/asafnovlevy-bot/SeedMaster'],
   ['https://fwsoapy.github.io/seedforge/', 'https://asafnovlevy-bot.github.io/SeedMaster/'],
   ['SeedForge', 'SeedMaster'],
@@ -21,27 +20,55 @@ const replacements = [
   ['"alternateName": "SeedForge Minecraft Seed Finder"', '"alternateName": "SeedMaster Minecraft Seed Finder"'],
   ['"codeRepository": "https://github.com/fwsoapy/seedforge"', '"codeRepository": "https://github.com/asafnovlevy-bot/SeedMaster"'],
 ];
-
 for (const [from, to] of replacements) html = html.replaceAll(from, to);
 
+const design = `
+<style id="seedmaster-redesign">
+  body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0}
+  .topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(16px);background:color-mix(in srgb,var(--panel) 88%,transparent);border-bottom:1px solid var(--line);box-shadow:0 5px 24px rgba(0,0,0,.06)}
+  .brand-mark{border-radius:15px;box-shadow:0 5px 18px rgba(0,0,0,.14)}
+  .topbar h1{font-size:clamp(21px,3vw,28px);letter-spacing:-.7px}
+  .tagline{max-width:55ch;line-height:1.5}
+  main{max-width:1280px;width:100%;margin:0 auto;gap:18px}
+  .panel{border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.045);padding:clamp(16px,2.3vw,26px)}
+  .section{padding-top:21px;margin-top:21px;border-top:1px solid var(--line)}
+  .section-head h2,#results-panel>h2{font-size:18px;letter-spacing:-.25px}
+  .field>span:first-child{font-weight:650}
+  input,select{min-height:42px;border-radius:10px}
+  button{min-height:40px;border-radius:11px;transition:transform .15s ease,filter .15s ease,box-shadow .15s ease}
+  button:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-1px)}
+  .primary{box-shadow:0 5px 14px color-mix(in srgb,var(--accent) 25%,transparent);padding-inline:22px}
+  .chip-grid{gap:9px}.chip{border-radius:12px;min-height:42px}
+  .result{border-radius:15px;padding:16px}
+  .stats{gap:10px}.stats>div{padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--bg-input)}
+  .stats strong{font-size:clamp(19px,2.5vw,26px)}
+  .language-control{display:inline-flex;align-items:center;gap:7px;padding:3px 8px;border:1px solid var(--line);border-radius:11px;background:var(--bg-input);color:var(--text)}
+  .language-control select{border:0;background:transparent;min-height:34px;padding:3px 24px 3px 6px;font:inherit;color:inherit;max-width:132px}
+  .language-globe{font-size:19px;opacity:.8}
+  #seedmaster-notice{direction:inherit;box-sizing:border-box;max-width:1280px;margin:16px auto 0;padding:13px 17px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:15px;background:color-mix(in srgb,var(--accent) 7%,var(--panel));display:flex;align-items:center;gap:12px;color:var(--text);font:14px/1.55 system-ui,sans-serif}
+  #seedmaster-notice .notice-mark{font-size:22px}#seedmaster-notice strong{font-size:15px}#seedmaster-notice span{opacity:.86}
+  .site-footer{max-width:1280px;margin:0 auto;padding-inline:20px}
+  html[dir=rtl] .topbar-actions,html[dir=rtl] .actions,html[dir=rtl] .check-input{direction:rtl}
+  html[dir=rtl] .hits .coords{text-align:left}
+  html[dir=rtl] .topbar-actions .ghost-link{margin-inline-start:auto}
+  html[data-language=ar]{font-family:"Noto Sans Arabic",Tahoma,Arial,sans-serif}
+  html[data-language=zh]{font-family:"Noto Sans SC","Microsoft YaHei",sans-serif}
+  @media(max-width:620px){.topbar{position:relative;padding:13px 15px}.topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.topbar-actions .ghost-link{margin-inline-start:auto}#seedmaster-notice{margin:10px 12px 0;padding:11px 13px;align-items:flex-start}.panel{border-radius:15px}.language-control{margin-inline-end:auto}}
+  @media(prefers-reduced-motion:reduce){button{transition:none}button:hover:not(:disabled){transform:none}}
+</style>`;
+if (!html.includes('id="seedmaster-redesign"')) html = html.replace('</head>', design + '\n</head>');
+
 const notice = `
-  <div id="seedmaster-notice" role="note">
-    <strong>ברוכים הבאים ל‑SeedMaster</strong>
-    <span>בחרו Java או Bedrock, גרסת Minecraft, מבנים וביומות. הגדירו מרחקים ולחצו על חיפוש כדי לקבל סידים שמחושבים במנוע העולם האמיתי.</span>
-    <small>החיפוש מתבצע בדפדפן שלכם. תוצאות הן חיזוי של מנוע יצירת העולם, ולא בדיקה בתוך משחק פעיל. ממשק החיפוש עצמו עדיין באנגלית.</small>
-  </div>
-  <style>
-    #seedmaster-notice{direction:rtl;box-sizing:border-box;margin:12px auto 0;max-width:1180px;padding:14px 18px;border:1px solid #3b82f6;border-radius:14px;background:rgba(59,130,246,.09);color:inherit;display:flex;flex-direction:column;gap:6px;font:14px/1.65 system-ui,sans-serif}
-    #seedmaster-notice strong{font-size:17px}
-    #seedmaster-notice small{opacity:.78}
-    @media(max-width:600px){#seedmaster-notice{margin:8px 10px 0;padding:12px}}
-  </style>`;
+<div id="seedmaster-notice" role="note">
+  <span class="notice-mark" aria-hidden="true">🧭</span>
+  <div><strong>Welcome to SeedMaster</strong><br><span>Build Minecraft seed searches across structures and biomes. Choose your edition, version, distance rules and search target.</span></div>
+</div>`;
 if (!html.includes('id="seedmaster-notice"')) {
   if (!html.includes('<body>')) throw new Error('Expected body element was not found; refusing to brand an unknown page.');
   html = html.replace('<body>', '<body>' + notice);
 }
-if (!html.includes('https://asafnovlevy-bot.github.io/SeedMaster/')) {
-  throw new Error('SeedMaster canonical URL replacement failed.');
-}
+if (!html.includes('scripts/i18n.js')) html = html.replace('</body>', '  <script src="./i18n.js"></script>\n</body>');
+if (!html.includes('https://asafnovlevy-bot.github.io/SeedMaster/')) throw new Error('SeedMaster canonical URL replacement failed.');
 await writeFile(file, html);
-console.log('SeedMaster branding and metadata applied.');
+await copyFile(new URL('./i18n.js', import.meta.url), file.replace(/index\.html$/, 'i18n.js'));
+console.log('SeedMaster brand, responsive redesign, and language selector applied.');
