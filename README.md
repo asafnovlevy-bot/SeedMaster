@@ -21,7 +21,7 @@ A search result is a generator prediction, not an in-game guarantee. Always chec
 
 ## Run locally
 
-The actual engine source is fetched from the upstream repository during each CI build (so upstream changes can affect later deployments):
+The actual engine source is fetched from the upstream repository at a fixed commit (so a future upstream change cannot silently alter this build):
 
 - Engine: https://github.com/fwsoapy/seedforge
 - Upstream license: MIT
@@ -42,7 +42,7 @@ npm run build
 
 ## Deployment
 
-GitHub Actions checks out the upstream SeedForge main branch, builds the WebAssembly engine, runs type checks and tests, and deploys the resulting site to GitHub Pages when changes reach `main`.
+GitHub Actions checks out the pinned upstream SeedForge commit `8cb704bbde7e0de557060be06d51d8305280f11b`, builds the WebAssembly engine, runs type checks and tests, and deploys the resulting site to GitHub Pages when changes reach `main`.
 
 Live site (after a successful deployment):
 https://asafnovlevy-bot.github.io/SeedMaster/
