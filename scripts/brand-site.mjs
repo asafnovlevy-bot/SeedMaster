@@ -4,8 +4,23 @@ const file = process.argv[2];
 if (!file) throw new Error('Usage: node scripts/brand-site.mjs <path-to-index.html>');
 let html = await readFile(file, 'utf8');
 
+const seedmasterLogo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="25" fill="#183b2b"/>
+  <path d="M20 28h88v72H20z" fill="#2f7044"/>
+  <path d="M20 28h88v19H20z" fill="#74c95b"/>
+  <path d="M29 47h70v44H29z" fill="#28583a"/>
+  <path d="M53 84c-12-18-7-38 11-48 12 16 11 33-1 48z" fill="#f1c66d"/>
+  <path d="M63 81c-2-18 7-31 23-35 3 17-5 30-23 35z" fill="#b87935"/>
+  <path d="M58 54c-1-13 5-22 17-27 4 12-2 22-17 27z" fill="#9be36d"/>
+  <path d="M59 53l7 12" stroke="#e9f6d8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M33 99h62" stroke="#a5e879" stroke-width="7" stroke-linecap="round"/>
+</svg>`;
+
 const replacements = [
   ['<html lang="en">', '<html lang="he" dir="rtl">'],
+  ['src="./logo.png" alt=""', 'src="./seedmaster-logo.svg" alt="SeedMaster logo"'],
+  ['<link rel="icon" href="./logo.png" type="image/png" />', '<link rel="icon" href="./seedmaster-logo.svg" type="image/svg+xml" />'],
+  ['<link rel="apple-touch-icon" href="./logo.png" />', '<link rel="apple-touch-icon" href="./seedmaster-logo.svg" />'],
   ['<title>SeedForge - by fwsoapy</title>', '<title>SeedMaster | Minecraft Seed Finder</title>'],
   ['<h1>SeedForge</h1>', '<h1>SeedMaster</h1>'],
   ['Minecraft seeds with the structures and biomes you want, near spawn.', 'Find Minecraft seeds with the structures and biomes you want.'],
@@ -117,5 +132,6 @@ if (!html.includes('src="./i18n.js"')) html = html.replace('</body>', '  <script
 else html = html.replace('<script src="./i18n.js"></script>', '<script type="module" src="./i18n.js"></script>');
 if (!html.includes('https://asafnovlevy-bot.github.io/SeedMaster/')) throw new Error('SeedMaster canonical URL replacement failed.');
 await writeFile(file, html);
+await writeFile(file.replace(/index\\.html$/, 'seedmaster-logo.svg'), seedmasterLogo);
 await copyFile(new URL('./i18n.js', import.meta.url), file.replace(/index\.html$/, 'i18n.js'));
 console.log('SeedMaster branding, about section, legal footer, responsive redesign, and stable five-language switching applied.');
