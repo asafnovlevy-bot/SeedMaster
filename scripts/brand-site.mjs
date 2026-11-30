@@ -1,4 +1,4 @@
-import { readFile, writeFile, copyFile } from 'node:fs/promises';
+import { readFile, writeFile, copyFile, mkdir } from 'node:fs/promises';
 
 const file = process.argv[2];
 if (!file) throw new Error('Usage: node scripts/brand-site.mjs <path-to-index.html>');
@@ -8,9 +8,9 @@ const seedmasterPngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAEq0l
 
 const replacements = [
   ['<html lang="en">', '<html lang="he" dir="rtl">'],
-  ['src="./logo.png" alt=""', 'src="./seedmaster-icon.png" alt="SeedMaster logo"'],
-  ['<link rel="icon" href="./logo.png" type="image/png" />', '<link rel="icon" href="./seedmaster-icon.png" type="image/png" />'],
-  ['<link rel="apple-touch-icon" href="./logo.png" />', '<link rel="apple-touch-icon" href="./seedmaster-icon.png" />'],
+  ['src="./logo.png" alt=""', 'src="%BASE_URL%seedmaster-icon.png" alt="SeedMaster logo"'],
+  ['<link rel="icon" href="./logo.png" type="image/png" />', '<link rel="icon" href="%BASE_URL%seedmaster-icon.png" type="image/png" />'],
+  ['<link rel="apple-touch-icon" href="./logo.png" />', '<link rel="apple-touch-icon" href="%BASE_URL%seedmaster-icon.png" />'],
   ['<title>SeedForge - by fwsoapy</title>', '<title>SeedMaster | Minecraft Seed Finder</title>'],
   ['<h1>SeedForge</h1>', '<h1>SeedMaster</h1>'],
   ['Minecraft seeds with the structures and biomes you want, near spawn.', 'Find Minecraft seeds with the structures and biomes you want.'],
@@ -122,6 +122,8 @@ if (!html.includes('src="./i18n.js"')) html = html.replace('</body>', '  <script
 else html = html.replace('<script src="./i18n.js"></script>', '<script type="module" src="./i18n.js"></script>');
 if (!html.includes('https://asafnovlevy-bot.github.io/SeedMaster/')) throw new Error('SeedMaster canonical URL replacement failed.');
 await writeFile(file, html);
-await writeFile(file.replace(/index\.html$/, 'seedmaster-icon.png'), Buffer.from(seedmasterPngBase64, 'base64'));
+const publicDir = file.replace(/src\/index\.html$/, 'public');
+await mkdir(publicDir, { recursive: true });
+await writeFile(new URL(`file://${publicDir}/seedmaster-icon.png`), Buffer.from(seedmasterPngBase64, 'base64'));
 await copyFile(new URL('./i18n.js', import.meta.url), file.replace(/index\.html$/, 'i18n.js'));
 console.log('SeedMaster branding, about section, legal footer, responsive redesign, and stable five-language switching applied.');
