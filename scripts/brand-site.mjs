@@ -132,6 +132,6 @@ if (!html.includes('src="./i18n.js"')) html = html.replace('</body>', '  <script
 else html = html.replace('<script src="./i18n.js"></script>', '<script type="module" src="./i18n.js"></script>');
 if (!html.includes('https://asafnovlevy-bot.github.io/SeedMaster/')) throw new Error('SeedMaster canonical URL replacement failed.');
 await writeFile(file, html);
-await writeFile(file.replace(/index\\.html$/, 'seedmaster-logo.svg'), seedmasterLogo);
+await writeFile(file.replace(/index\.html$/, 'seedmaster-logo.svg'), seedmasterLogo);
 await copyFile(new URL('./i18n.js', import.meta.url), file.replace(/index\.html$/, 'i18n.js'));
 console.log('SeedMaster branding, about section, legal footer, responsive redesign, and stable five-language switching applied.');
