@@ -4,23 +4,13 @@ const file = process.argv[2];
 if (!file) throw new Error('Usage: node scripts/brand-site.mjs <path-to-index.html>');
 let html = await readFile(file, 'utf8');
 
-const seedmasterLogo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="25" fill="#183b2b"/>
-  <path d="M20 28h88v72H20z" fill="#2f7044"/>
-  <path d="M20 28h88v19H20z" fill="#74c95b"/>
-  <path d="M29 47h70v44H29z" fill="#28583a"/>
-  <path d="M53 84c-12-18-7-38 11-48 12 16 11 33-1 48z" fill="#f1c66d"/>
-  <path d="M63 81c-2-18 7-31 23-35 3 17-5 30-23 35z" fill="#b87935"/>
-  <path d="M58 54c-1-13 5-22 17-27 4 12-2 22-17 27z" fill="#9be36d"/>
-  <path d="M59 53l7 12" stroke="#e9f6d8" stroke-width="4" stroke-linecap="round"/>
-  <path d="M33 99h62" stroke="#a5e879" stroke-width="7" stroke-linecap="round"/>
-</svg>`;
+const seedmasterPngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAEq0lEQVR42u3dv29ObRjA8dMnFdKRoSXp0MlgqUiD2MwYxcBf0ET8CLGYLELQSPQfICFGbBKrSiO6mjpI0IFRSAemJ6Kq55GeH/d9X5/P+EZ5e57re677VPUZmzp24GcFQQ1cAgQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAANCAcZcgLTeeHB/p110/88rFasCY9wnOZ+jFIACDL4Q8Ajh7d9bV/Yf9+3a3+vu///i1yOv26NKKh2DDn8af4SGYpIdy+OeVug1sAMNvGwjA8ItAAIZfBAIAAbj72wICMGgiEAAIwB3WFhAACMCd1RYQAAgABOBI4RgkABAAAgABgABAACAAEAAIAARArRx//IgfmSIABAACINiRwvFHACCAiHdWd38BgAAi3mHd/f+U7I9Hf3FvNesL+6JarS7fPpTU/9OdK297/fNPXJyJE8DLx2sh7yhvzv8e+qc1v/bUnvnq2ZcHYa5NijPhDTJaGPyh0x+q6un030Mf8e7vCBRo8DdG8H12vtctYPg9BPcy/M79AjD8VVXtWnlQ+yzQxuAbfgGEvPMbfAEkN/xdbIHpxaVqenGpWphZ90J5CI5z559eXPrrv22M4MLqDi/gJlp7p/jJub3b+vgfn78VOfxbfUWoqqqRvyK02dCPos8Qdk5NbOvj15Y/2QCl3/lPf6iq18+XWvv9h5vBRvAM0Mvw1z0L1G2IpkMQAGEtzKyHD0EAPRx96rbAwesPOw9BAPR27k9lGwiAztRtAREIoOi7f91Xero+BkWNQAA9GA7/uxvnHIcE4Oyf2hawAejt6GMLCCDU8Ncdg/rcAhEiEECixx8EEOboYwsIAARQ6vFnlAdfW0AAIIDIUt4CAqC1408OSj0GCcAWsAE8APv6f1T+TXCiW2DjnT7Vb5wTAK2d/1Mb+oWZ9eL+Mb0jUKbPAggABAACAAGAAEAAIAAQAAgABLCVw/e9p5YAaNzRk0eK+nxKfFMNAWADgABAAB6EPQfEOf8LABvAJUAAOAYFPP4IABvAJehGrlug9HeUF0BHxyAEYAtktgVKv/sLoIctkEsEEYZfADgCuQS2QNS7vwBEEHr4BeChOPTwC6DnLZBSBBGHXwAiCD38Akgsgq5DuLC6I/TwCyCxCLrcBtEHXwCJR9BWCO76AsgigqZDMPib8xZJ24igqzfX2zi4o7xlqWEXQBERbLZtDLcAkjsONR2Cb8sWQMgQDL4AinpArgvCwAsgVBCkxZdBEQA4AiVm59SEVwcbADwE17h6bc4r2ZNbN5cFYPDjGr4GuYbQ2hFobfmT4Q8YQm7zNHCxify6eAgmtFYDaGNtufvH2wJtHqdtAGyAHB9eiKHt+RmU8Elg+JM/AomAFOdlkNsnlfvfPJauideny5vloNSycedPMoAmPklboMy7fx83x0GupYvA8DdhbOrYgZ99X7zJub3b+nh/OWbwsw6gyRhwzv8f4y4OkflWCAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEACk4xcLMo6gQKeGqgAAAABJRU5ErkJggg==';
 
 const replacements = [
   ['<html lang="en">', '<html lang="he" dir="rtl">'],
-  ['src="./logo.png" alt=""', 'src="./seedmaster-logo.svg" alt="SeedMaster logo"'],
-  ['<link rel="icon" href="./logo.png" type="image/png" />', '<link rel="icon" href="./seedmaster-logo.svg" type="image/svg+xml" />'],
-  ['<link rel="apple-touch-icon" href="./logo.png" />', '<link rel="apple-touch-icon" href="./seedmaster-logo.svg" />'],
+  ['src="./logo.png" alt=""', 'src="./seedmaster-icon.png" alt="SeedMaster logo"'],
+  ['<link rel="icon" href="./logo.png" type="image/png" />', '<link rel="icon" href="./seedmaster-icon.png" type="image/png" />'],
+  ['<link rel="apple-touch-icon" href="./logo.png" />', '<link rel="apple-touch-icon" href="./seedmaster-icon.png" />'],
   ['<title>SeedForge - by fwsoapy</title>', '<title>SeedMaster | Minecraft Seed Finder</title>'],
   ['<h1>SeedForge</h1>', '<h1>SeedMaster</h1>'],
   ['Minecraft seeds with the structures and biomes you want, near spawn.', 'Find Minecraft seeds with the structures and biomes you want.'],
@@ -132,6 +122,6 @@ if (!html.includes('src="./i18n.js"')) html = html.replace('</body>', '  <script
 else html = html.replace('<script src="./i18n.js"></script>', '<script type="module" src="./i18n.js"></script>');
 if (!html.includes('https://asafnovlevy-bot.github.io/SeedMaster/')) throw new Error('SeedMaster canonical URL replacement failed.');
 await writeFile(file, html);
-await writeFile(file.replace(/index\.html$/, 'seedmaster-logo.svg'), seedmasterLogo);
+await writeFile(file.replace(/index\.html$/, 'seedmaster-icon.png'), Buffer.from(seedmasterPngBase64, 'base64'));
 await copyFile(new URL('./i18n.js', import.meta.url), file.replace(/index\.html$/, 'i18n.js'));
 console.log('SeedMaster branding, about section, legal footer, responsive redesign, and stable five-language switching applied.');
