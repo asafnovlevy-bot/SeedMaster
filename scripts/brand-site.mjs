@@ -124,6 +124,6 @@ if (!html.includes('https://asafnovlevy-bot.github.io/SeedMaster/')) throw new E
 await writeFile(file, html);
 const publicDir = file.replace(/src\/index\.html$/, 'public');
 await mkdir(publicDir, { recursive: true });
-await writeFile(new URL(`file://${publicDir}/seedmaster-icon.png`), Buffer.from(seedmasterPngBase64, 'base64'));
+await writeFile(`${publicDir}/seedmaster-icon.png`, Buffer.from(seedmasterPngBase64, 'base64'));
 await copyFile(new URL('./i18n.js', import.meta.url), file.replace(/index\.html$/, 'i18n.js'));
 console.log('SeedMaster branding, about section, legal footer, responsive redesign, and stable five-language switching applied.');
